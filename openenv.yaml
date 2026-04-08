@@ -1,0 +1,18 @@
+name: OpenTriage
+version: 1.0.0
+description: A high-velocity enterprise Slack channel semantic triage and incident management environment. Tests agents ability to moderate content without causing disruption.
+authors:
+  - name: OpenEnv Meta Hacker
+interface:
+  action_space: Discrete("ignore", "delete", "warn_user", "lock_channel")
+  observation_space: JSON
+tasks:
+  - id: 1
+    name: "Spam Detection"
+    difficulty: "Easy"
+  - id: 2
+    name: "Toxic Argument"
+    difficulty: "Medium"
+  - id: 3
+    name: "SEV-1 PR Meltdown"
+    difficulty: "Hard"
