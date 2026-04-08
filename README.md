@@ -1,3 +1,11 @@
+---
+title: OpenTriage
+emoji: 🛡️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
+---
 # 🛡️ OpenTriage — Autonomous Trust & Safety and Incident Response Environment
 
 > **OpenTriage trains RL agents to perform Semantic Triage, mitigating zero-day phishing (Task 1), nuanced workplace toxicity (Task 2), and high-velocity SEV-1 incident panic (Task 3).**
