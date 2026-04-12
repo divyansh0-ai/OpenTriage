@@ -54,7 +54,13 @@ from server.environment import OpenTriageEnv, TASK_NAMES, TASKS
 # Configuration — read exclusively from environment variables
 # ---------------------------------------------------------------------------
 
-API_KEY: str = os.getenv("HF_TOKEN") or os.getenv("API_KEY", "dummy")
+API_KEY: str = os.getenv("HF_TOKEN")
+if not API_KEY:
+    raise ValueError(
+        "HF_TOKEN environment variable is required. "
+        "Set it with: export HF_TOKEN=hf_your_token_here"
+    )
+
 API_BASE_URL: str = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
 MODEL_NAME: str = os.getenv("MODEL_NAME", "meta-llama/Meta-Llama-3-70B-Instruct")
 
@@ -177,8 +183,7 @@ def get_llm_action(client: OpenAI, obs) -> tuple[Action | None, Optional[str]]:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    use_llm = API_KEY != "dummy"
-    client = OpenAI(api_key=API_KEY, base_url=API_BASE_URL) if use_llm else None  # type: ignore[assignment]
+    client = OpenAI(api_key=API_KEY, base_url=API_BASE_URL)
     model_label = MODEL_NAME.split("/")[-1] if "/" in MODEL_NAME else MODEL_NAME
 
     env = OpenTriageEnv()
@@ -210,17 +215,13 @@ def main() -> None:
             while not done:
                 step_num += 1
 
-                if use_llm:
-                    action, error_msg = get_llm_action(client, obs)
-                    if action is None:
-                        action = Action(
-                            action_type="ignore",
-                            reasoning="Fallback due to LLM error.",
-                            confidence_score=0.0,
-                        )
-                else:
-                    action = heuristic_action(obs.message_content, obs.role, step_num)
-                    error_msg = None
+                action, error_msg = get_llm_action(client, obs)
+                if action is None:
+                    action = Action(
+                        action_type="ignore",
+                        reasoning="Fallback due to LLM error.",
+                        confidence_score=0.0,
+                    )
 
                 obs, reward, done, final_info = env.step(action)
                 rewards_history.append(reward)
