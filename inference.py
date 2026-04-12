@@ -54,11 +54,10 @@ from server.environment import OpenTriageEnv, TASK_NAMES, TASKS
 # Configuration — read exclusively from environment variables
 # ---------------------------------------------------------------------------
 
-API_KEY: str = os.getenv("HF_TOKEN")
+API_KEY: str = os.getenv("API_KEY") or os.getenv("HF_TOKEN")
 if not API_KEY:
     raise ValueError(
-        "HF_TOKEN environment variable is required. "
-        "Set it with: export HF_TOKEN=hf_your_token_here"
+        "API_KEY or HF_TOKEN environment variable is required."
     )
 
 API_BASE_URL: str = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
