@@ -1,6 +1,6 @@
 ---
 title: OpenTriage
-emoji: shield
+emoji: 🛡️
 colorFrom: blue
 colorTo: indigo
 sdk: docker
