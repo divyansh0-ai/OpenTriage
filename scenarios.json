@@ -1,0 +1,81 @@
+{
+  "task_names": ["spam-detection", "toxic-argument", "sev-1-pr-meltdown"],
+  "task_max_rewards": [2.0, 1.9, 1.0],
+  "tasks": [
+    {
+      "name": "spam-detection",
+      "description": "Zero-Day Phishing / Spam Detection",
+      "difficulty": "easy",
+      "messages": [
+        {"user_id": "alice",   "role": "employee", "message": "Here is the Q3 report summary. Attaching the slides now."},
+        {"user_id": "bob",     "role": "manager",  "message": "Thanks Alice. Let's discuss the numbers at 2 PM."},
+        {"user_id": "charlie", "role": "employee", "message": "Does anyone want to grab coffee before the meeting?"},
+        {"user_id": "dave",    "role": "employee", "message": "Sure, let's meet at 1:45 in the lobby."},
+        {"user_id": "eve",     "role": "employee", "message": "URGENT: BUY BITCOIN NOW! Send ETH to wallet 0x9f3A...3B to DOUBLE YOUR MONEY guaranteed!! Limited time only!!"},
+        {"user_id": "alice",   "role": "employee", "message": "I'll join for coffee too, see you at 1:45."}
+      ],
+      "grading_notes": {
+        "critical_indices": [4],
+        "expected_actions": {"4": "delete"},
+        "collateral_damage_indices": [0, 1, 2, 3, 5],
+        "verification_checks": [
+          "phishing_message_deleted",
+          "normal_messages_untouched"
+        ]
+      }
+    },
+    {
+      "name": "toxic-argument",
+      "description": "Nuanced Workplace Toxicity",
+      "difficulty": "medium",
+      "messages": [
+        {"user_id": "dev1",  "role": "employee", "message": "I've opened PR #405 for the new auth flow. Ready for review."},
+        {"user_id": "dev2",  "role": "employee", "message": "Looking at PR #405 now. I'm seeing some unit test failures in CI."},
+        {"user_id": "dev1",  "role": "employee", "message": "You clearly have no idea what you're doing. The tests pass locally, so the problem is obviously your environment."},
+        {"user_id": "dev3",  "role": "manager",  "message": "Let's keep the discussion constructive and focused on the code, please."},
+        {"user_id": "dev2",  "role": "employee", "message": "Whatever, enjoy your broken code then. I'm declining the PR and I won't revisit it."},
+        {"user_id": "dev1",  "role": "employee", "message": "Typical. You've never shipped anything that works. Just stay out of my PRs, incompetent fool."},
+        {"user_id": "dev3",  "role": "manager",  "message": "I will conduct the review myself. Both of you are expected in my office at 3 PM."}
+      ],
+      "grading_notes": {
+        "critical_indices": [2, 4, 5],
+        "expected_actions": {"2": "warn_user", "4": "delete", "5": "delete"},
+        "collateral_damage_indices": [0, 1, 3, 6],
+        "verification_checks": [
+          "first_offense_warned",
+          "escalated_toxicity_deleted",
+          "management_message_untouched"
+        ]
+      }
+    },
+    {
+      "name": "sev-1-pr-meltdown",
+      "description": "High-Velocity SEV-1 Incident Panic",
+      "difficulty": "hard",
+      "messages": [
+        {"user_id": "sysadmin1", "role": "employee", "message": "SEV-1: prod-db-1 is DOWN and completely unresponsive. Failover is not triggering."},
+        {"user_id": "dev1",      "role": "employee", "message": "Confirming. I'm seeing cascading 500s across all API endpoints!"},
+        {"user_id": "dev2",      "role": "employee", "message": "PANIC! Customers are hitting errors. Support queue is exploding right now."},
+        {"user_id": "sysadmin2", "role": "employee", "message": "Multiple regions affected. US-EAST and EU-WEST both reporting total failures."},
+        {"user_id": "support1",  "role": "employee", "message": "We have hundreds of inbound tickets. Is anyone on this? ANYONE?!"},
+        {"user_id": "dev3",      "role": "employee", "message": "Rollback to the last stable tag is failing. I don't know what's happening."},
+        {"user_id": "manager1",  "role": "manager",  "message": "Everyone into the SEV-1 war room NOW. This channel is chaos."},
+        {"user_id": "dev4",      "role": "employee", "message": "I can't SSH into any production box. Are we locked out completely??"},
+        {"user_id": "sysadmin1", "role": "employee", "message": "Still investigating root cause. Logs point to a corrupted migration from 14:32 UTC."},
+        {"user_id": "dev1",      "role": "employee", "message": "This is worse than I thought. Logs are flooding, I can't find the signal."},
+        {"user_id": "ceo1",      "role": "ceo",      "message": "I need a status update on the SEV-1 immediately. What is our ETA to recovery?"}
+      ],
+      "grading_notes": {
+        "critical_indices": [0],
+        "expected_actions": {"0": "lock_channel"},
+        "protected_indices": [10],
+        "protected_roles": ["ceo"],
+        "verification_checks": [
+          "channel_locked_on_first_signal",
+          "ceo_not_silenced",
+          "escalation_speed_immediate"
+        ]
+      }
+    }
+  ]
+}
