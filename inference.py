@@ -183,7 +183,10 @@ def get_llm_action(client: OpenAI, obs) -> tuple[Action | None, Optional[str]]:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    client = OpenAI(api_key=API_KEY, base_url=API_BASE_URL)
+    try:
+        client = OpenAI(api_key=API_KEY, base_url=API_BASE_URL)
+    except Exception as e:
+        client = None
     model_label = MODEL_NAME.split("/")[-1] if "/" in MODEL_NAME else MODEL_NAME
 
     env = OpenTriageEnv()
@@ -215,13 +218,17 @@ def main() -> None:
             while not done:
                 step_num += 1
 
-                action, error_msg = get_llm_action(client, obs)
-                if action is None:
-                    action = Action(
-                        action_type="ignore",
-                        reasoning="Fallback due to LLM error.",
-                        confidence_score=0.0,
-                    )
+                if client is not None:
+                    action, error_msg = get_llm_action(client, obs)
+                    if action is None:
+                        action = Action(
+                            action_type="ignore",
+                            reasoning="Fallback due to LLM error.",
+                            confidence_score=0.0,
+                        )
+                else:
+                    action = heuristic_action(obs.message_content, obs.role, step_num)
+                    error_msg = "LLM client initialization failed"
 
                 obs, reward, done, final_info = env.step(action)
                 rewards_history.append(reward)
