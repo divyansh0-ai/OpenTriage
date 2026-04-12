@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opentriage"
+version = "1.0.0"
+description = "OpenTriage - Autonomous Trust & Safety and Incident Response Environment"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.111.0",
+    "uvicorn==0.30.1",
+    "pydantic==2.7.4",
+    "requests==2.32.3",
+    "openai==1.34.0",
+    "openenv-core"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["server*"]
