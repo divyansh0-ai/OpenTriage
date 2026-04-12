@@ -55,3 +55,11 @@ def step(action: Action):
 def state():
     """Return full internal environment state for debugging and evaluation harnesses."""
     return env.state()
+
+
+def main():
+    import uvicorn
+    import os
+    port = int(os.environ.get("PORT", 8000))
+    host = os.environ.get("HOST", "0.0.0.0")
+    uvicorn.run("server.app:app", host=host, port=port, reload=False)
